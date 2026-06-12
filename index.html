@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>万物明朗，感恩有您 🤍</title>
+    <style>
+        /* 高级感核心配色：温暖细腻的杏白、沉静的栗棕与流金 */
+        :root {
+            --bg-color: #fcf9f5;
+            --text-main: #362e2b;
+            --text-muted: #8c7f7a;
+            --accent-gold: #c5a880;
+            --accent-rose: #e0b0a3;
+            --card-shadow: 0 20px 40px rgba(54, 46, 43, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Noto Serif CJK SC", "Source Han Serif SC", "PingFang SC", "Hiragino Sans GB", Georgia, serif;
+            color: var(--text-main);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 动态交互画布：生成治愈系流萤粒子 */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* 全局居中容器 */
+        .wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+            padding: 20px;
+        }
+
+        /* 电子信封与卡片一体化交互结构 */
+        .stage {
+            width: 100%;
+            max-width: 420px;
+            height: 600px;
+            perspective: 1200px;
+            position: relative;
+        }
+
+        /* 信封外观 */
+        .envelope {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(197, 168, 128, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            transform-style: preserve-3d;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .envelope.opened {
+            transform: translateY(-100%) rotateX(30deg);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .envelope .seal-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--accent-gold), #dfcbb5);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+            font-size: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(197, 168, 128, 0.3);
+            position: relative;
+        }
+
+        .envelope .seal-icon::after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border: 1px dashed var(--accent-gold);
+            border-radius: 50%;
+            animation: rotateClockwise 20s linear infinite;
+        }
+
+        @keyframes rotateClockwise {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .envelope h2 {
+            font-size: 22px;
+            font-weight: 500;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .envelope p {
+            font-size: 14px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            line-height: 1.6;
+        }
+
+        .envelope .hint-btn {
+            margin-top: 80px;
+            font-size: 13px;
+            color: var(--accent-gold);
+            letter-spacing: 2px;
+            border-bottom: 1px solid var(--accent-gold);
+            padding-bottom: 4px;
+            animation: breathe 2s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { opacity: 0.5; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-3px); }
+        }
+
+        /* 内部致谢卡片 */
+        .letter-card {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(197, 168, 128, 0.15);
+            padding: 40px 35px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transform: scale(0.9) translateY(50px);
+            transition: all 0.9s cubic-bezier(0.25, 1, 0.5, 1) 0.2s;
+            pointer-events: none;
+        }
+
+        .letter-card.visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+
+        .letter-header {
+            border-bottom: 1px solid #f0eae1;
+            padding-bottom: 20px;
+        }
+
+        .letter-header .tag {
+            display: inline-block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-gold);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .letter-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-main);
+            letter-spacing: 1px;
+        }
+
+        /* 走心排版区 */
+        .letter-body {
+            flex-grow: 1;
+            margin-top: 30px;
+            font-size: 15px;
+            line-height: 1.85;
+            color: #4a403c;
+            letter-spacing: 1px;
+            text-align: justify;
+        }
+
+        .letter-body p {
+            margin-bottom: 18px;
+            text-indent: 2em;
+        }
+
+        .letter-body .special-thanks {
+            text-indent: 0;
+            background: linear-gradient(to right, rgba(195, 168, 128, 0.08), rgba(224, 176, 163, 0.04));
+            border-left: 3px solid var(--accent-gold);
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+            margin: 25px 0;
+            color: var(--text-main);
+        }
+
+        /* 底部互动区 */
+        .letter-footer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .interactive-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #362e2b, #4a403c);
+            color: #ffffff;
+            border: none;
+            padding: 14px;
+            font-size: 14px;
+            border-radius: 30px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(54, 46, 43, 0.15);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .interactive-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: none;
+        }
+
+        .interactive-btn:active {
+            transform: scale(0.98);
+            box-shadow: 0 5px 15px rgba(54, 46, 43, 0.1);
+        }
+
+        .interactive-btn.clicked::after {
+            left: 100%;
+            transition: all 0.6s ease;
+        }
+
+        .sign-off {
+            font-size: 12px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="flowCanvas"></canvas>
+
+    <div class="wrapper">
+        <div class="stage">
+            <!-- 第一层：高级感信封 -->
+            <div class="envelope" id="envelopeNode" onclick="openLetter()">
+                <div class="seal-icon">🤍</div>
+                <h2>致：最亲爱的妈妈</h2>
+                <p>在这琐碎而温热的日常里</p>
+                <p>有一份心意请您亲启</p>
+                <div class="hint-btn">点击开启信笺</div>
+            </div>
+
+            <!-- 第二层：优雅致谢卡片 -->
+            <div class="letter-card" id="letterNode">
+                <div class="letter-header">
+                    <span class="tag">Acknowledgment Receipt</span>
+                    <h1>妈妈，谢谢您。</h1>
+                </div>
+
+                <div class="letter-body">
+                    <p>您资助的 200 元流动资金已妥妥到账，瞬间让我的小金库洒满了阳光。这不仅仅是一笔零花钱，更是您对我悄悄流露的纵容与疼爱。</p>
+                    <div class="special-thanks">
+                        “水中之灯，照亮夜航；人间词话，不及母爱之长。”
+                    </div>
+                    <p>感谢您总是在细微处给予我满满的安全感。每一分资金我都会合理规划。愿岁月的长河里，您始终明朗、温暖，被时光温柔以待！</p>
+                </div>
+
+                <div class="letter-footer">
+                    <button class="interactive-btn" id="loveBtn" onclick="triggerMagic()">点击接收我的爱心电波</button>
+                    <div class="sign-off">您的专属宝贝 · 敬呈 💌</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 打开信封交互
+        function openLetter() {
+            document.getElementById('envelopeNode').classList.add('opened');
+            document.getElementById('letterNode').classList.add('visible');
+            // 改变粒子流动状态
+            isLetterOpen = true;
+        }
+
+        // 按钮互动彩蛋
+        let clickCount = 0;
+        function triggerMagic() {
+            const btn = document.getElementById('loveBtn');
+            clickCount++;
+            
+            // 按钮闪光动画
+            btn.classList.remove('clicked');
+            void btn.offsetWidth; // 触发重绘
+            btn.classList.add('clicked');
+            
+            if (clickCount === 1) {
+                btn.innerText = "✨ 收到啦！爱意增幅 +1000% ✨";
+                btn.style.background = "linear-gradient(135deg, #c5a880, #b0936d)";
+            } else if (clickCount === 2) {
+                btn.innerText = "🥰 再点老妈就要变最美仙女了 🥰";
+                btn.style.background = "linear-gradient(135deg, #e0b0a3, #cfa093)";
+            } else {
+                btn.innerText = "💖 永远爱您！ ❤️";
+            }
+
+            // 爆发出更多梦幻粒子
+            burstParticles(25);
+        }
+
+        // --- Canvas 动效系统 ---
+        const canvas = document.getElementById('flowCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let isLetterOpen = false;
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor(x, y, isBurst = false) {
+                this.x = x || Math.random() * canvas.width;
+                this.y = y || canvas.height + 20;
+                this.size = Math.random() * (isBurst ? 4 : 2.5) + 1;
+                this.speedX = isBurst ? (Math.random() - 0.5) * 6 : (Math.random() - 0.5) * 1;
+                this.speedY = isBurst ? -(Math.random() * 5 + 2) : -(Math.random() * 1.2 + 0.5);
+                this.opacity = Math.random() * 0.5 + 0.3;
+                this.color = Math.random() > 0.4 ? '#c5a880' : '#e0b0a3';
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (isLetterOpen && !this.isBurst) {
+                    // 信件打开后，粒子产生微小的摆动漩涡感
+                    this.speedX += Math.sin(this.y / 30) * 0.02;
+                }
+                if (this.opacity > 0.01) this.opacity -= 0.003;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+            }
+        }
+
+        // 持续生成背景流萤
+        function initParticles() {
+            if (particles.length < 60) {
+                particles.push(new Particle());
+            }
+        }
+
+        // 点击产生的粒子爆发
+        function burstParticles(count) {
+            const rx = window.innerWidth / 2;
+            const ry = window.innerHeight / 2 + 150; // 按钮附近
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(rx, ry, true));
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.shadowBlur = 0; // 重置阴影避免卡顿
+            
+            initParticles();
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].y < -10 || particles[i].opacity <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
